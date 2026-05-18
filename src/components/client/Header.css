@@ -1,0 +1,62 @@
+.header { transition: all 0.3s ease; }
+.header.scrolled {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  border-bottom-color: rgba(212,175,55,0.2);
+}
+
+/* AVATAR khi đã đăng nhập */
+.hdr-avatar-wrap { position: relative; }
+.hdr-avatar {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 5px 14px 5px 5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--white);
+}
+.hdr-avatar:hover { border-color: rgba(212,175,55,0.4); }
+.hdr-avatar-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900;
+  flex-shrink: 0;
+}
+.hdr-avatar-info { display: flex; flex-direction: column; text-align: left; }
+.hdr-name { font-size: 13px; font-weight: 700; color: var(--white); line-height: 1.2; }
+.hdr-tier { font-size: 10px; color: var(--gold); font-weight: 600; }
+.hdr-chevron { font-size: 9px; color: var(--text-muted); }
+
+/* DROPDOWN */
+.hdr-dropdown {
+  position: absolute; top: calc(100% + 10px); right: 0;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px;
+  min-width: 200px;
+  box-shadow: 0 20px 48px rgba(0,0,0,0.7);
+  animation: fadeDown 0.2s ease;
+  z-index: 200;
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hdr-dropdown-user { padding: 10px 12px 8px; }
+.hdr-dropdown-name { font-size: 14px; font-weight: 700; color: var(--white); }
+.hdr-dropdown-pts  { font-size: 11px; color: var(--gold); margin-top: 3px; font-weight: 600; }
+.hdr-dropdown-divider { height: 1px; background: var(--border); margin: 6px 0; }
+.hdr-dropdown-item {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 9px 12px;
+  border-radius: 8px; border: none;
+  background: none;
+  font-size: 13px; font-weight: 600; color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s; text-align: left;
+}
+.hdr-dropdown-item:hover { background: var(--dark3); color: var(--white); }
+.hdr-dropdown-item.danger:hover { background: rgba(239,68,68,0.1); color: #f87171; }

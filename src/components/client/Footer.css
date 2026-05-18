@@ -1,0 +1,14 @@
+.footer-info { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6; }
+.footer-socials { display: flex; gap: 8px; margin-top: 16px; }
+.social-btn {
+  width: 34px; height: 34px;
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  color: var(--text-muted);
+  transition: var(--transition);
+  text-decoration: none;
+}
+.social-btn:hover { border-color: var(--gold); color: var(--gold); }

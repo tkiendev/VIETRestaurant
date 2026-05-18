@@ -1,0 +1,81 @@
+/* Support.css */
+.sup-page { padding-bottom: 80px; }
+
+.sup-hero {
+  text-align: center;
+  padding: 80px 0 48px;
+  position: relative;
+}
+.sup-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at top, rgba(212,175,55,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.sup-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* Shared card */
+.sup-form-card,
+.sup-info-card,
+.sup-faq-card {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+}
+.sup-right { display: flex; flex-direction: column; gap: 20px; }
+
+.sup-card-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+  color: var(--white); margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Sent state */
+.sup-sent {
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* Info list */
+.sup-info-list { display: flex; flex-direction: column; gap: 16px; }
+.sup-info-item { display: flex; align-items: flex-start; gap: 14px; }
+.sup-info-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.sup-info-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 3px; }
+.sup-info-val { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+/* FAQ */
+.sup-faq-list { display: flex; flex-direction: column; gap: 8px; }
+.sup-faq-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: var(--transition);
+}
+.sup-faq-item.open { border-color: rgba(212,175,55,0.3); }
+.sup-faq-q {
+  width: 100%; padding: 14px 16px;
+  background: var(--dark3);
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600; color: var(--white);
+  cursor: pointer; border: none; text-align: left;
+  gap: 12px;
+  transition: var(--transition);
+}
+.sup-faq-item.open .sup-faq-q { color: var(--gold); background: rgba(212,175,55,0.05); }
+.sup-faq-arrow { flex-shrink: 0; font-size: 10px; color: var(--text-muted); }
+.sup-faq-a {
+  padding: 12px 16px 14px;
+  font-size: 13px; color: var(--text-muted);
+  line-height: 1.7;
+  border-top: 1px solid var(--border);
+  background: var(--dark2);
+}

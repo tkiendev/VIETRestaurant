@@ -1,0 +1,145 @@
+/* ================== 1. ADMIN LAYOUT (CỐ ĐỊNH DƯỚI HEADER) ================== */
+.admin-layout {
+  display: flex;
+  width: 100%;
+  /* 100% chiều cao màn hình TRỪ ĐI chiều cao Header chính (51px) */
+  height: 86vh;
+  background-color: var(--bg-main);
+  overflow: hidden; /* Khóa cuộn trang tổng */
+}
+
+/* Cột Sidebar bên trái */
+.admin-sidebar {
+  width: 180px;
+  background-color: var(--bg-card);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  z-index: 10;
+}
+
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+}
+.sidebar-link:hover {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+.sidebar-link.active {
+  background-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.sidebar-footer {
+  padding: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.text-danger {
+  color: var(--danger);
+}
+.text-danger:hover {
+  background-color: var(--danger-light);
+  color: var(--danger);
+}
+
+/* Khung hiển thị nội dung các trang con (Bên phải) */
+.admin-main-content {
+  flex: 1;
+  padding: 0px 2px;
+  overflow-y: auto; /* Chỉ cho phép cuộn khu vực này */
+  overflow-x: hidden;
+  position: relative;
+}
+
+.admin-page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding-bottom: 20px;
+}
+
+/* ================== BỐ CỤC CHUNG (LAYOUT) ================== */
+.vr-admin-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding-bottom: 24px;
+  color: #0f172a;
+  background-color: #f8fafc;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.vr-panel {
+  background-color: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.vr-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vr-page-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin: 0;
+  color: #0f172a;
+}
+.vr-panel-body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Icon Tiêu đề */
+.vr-stat-icon {
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+}
+.vr-bg-indigo-light {
+  background-color: #e0e7ff;
+}

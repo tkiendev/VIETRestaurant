@@ -1,0 +1,374 @@
+/* =====================================================================
+   MATRIX CSS - NEW COLOR SCHEME (EASY TO SEE & DISTINGUISH)
+   Mật độ cao - Scale 65%
+===================================================================== */
+
+:root {
+  /* Bảng màu bổ sung cho Ma trận */
+  --matrix-empty-bg: #f8fafc;
+  --matrix-empty-border: #e2e8f0;
+  --matrix-empty-text: #64748b;
+
+  --matrix-serving-bg: #e0f2fe; /* Sky-100 (Pastel Blue) */
+  --matrix-serving-border: #7dd3fc; /* Sky-300 */
+  --matrix-serving-text: #0369a1; /* Sky-700 */
+  --matrix-serving-icon: #f59e0b; /* Amber (Vàng hổ phách) */
+
+  --matrix-booked-bg: #f3e8ff; /* Purple-100 (Pastel Purple) */
+  --matrix-booked-border: #d8b4fe; /* Purple-300 */
+  --matrix-booked-text: #7e22ce; /* Purple-700 */
+
+  --danger-solid: #e11d48;
+  --success-solid: #10b981;
+}
+
+.vr-matrix-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding-bottom: 20px;
+}
+
+/* NAVBAR TỐI GIẢN */
+.vr-matrix-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.vr-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vr-nav-icon {
+  background: #e0e7ff;
+  color: #4f46e5;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+}
+.vr-nav-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin: 0;
+  color: #1e293b;
+}
+
+/* BODY CHÍNH */
+.vr-matrix-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.vr-matrix-row {
+  display: flex;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  min-height: 85px;
+  overflow: hidden;
+}
+
+/* NHÃN TẦNG (ASIDE) - Màu sẫm để tách biệt */
+.vr-floor-aside {
+  width: 45px;
+  background: #0f172a; /* slate-900 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.vr-floor-label {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.vr-floor-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.3);
+}
+.vr-floor-tools .vr-icon-add:hover {
+  color: var(--success-solid);
+  cursor: pointer;
+}
+.vr-floor-tools .vr-icon-del:hover {
+  color: var(--danger-solid);
+  cursor: pointer;
+}
+
+/* VÙNG CUỘN KHU VỰC */
+.vr-area-scroll {
+  flex: 1;
+  display: flex;
+  padding: 8px;
+  gap: 14px;
+  overflow-x: auto;
+}
+
+.vr-area-cell {
+  min-width: 130px;
+  border-right: 1px dashed #e2e8f0;
+  padding-right: 14px;
+}
+.vr-area-cell:last-child {
+  border-right: none;
+}
+
+.vr-area-mini-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.vr-area-mini-title p {
+  font-size: 0.45rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vr-hover-scale:hover {
+  transform: scale(1.2);
+  cursor: pointer;
+}
+
+/* LƯỚI BÀN ĂN SIÊU NÉN */
+.vr-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.vr-m-pill {
+  aspect-ratio: 1/1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+  transition: 0.15s;
+  border: 1px solid;
+}
+.vr-m-pill:hover {
+  transform: scale(1.15);
+  z-index: 5;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-color: #4f46e5 !important;
+}
+
+/* MÀU MỚI DỄ NHÌN */
+.m-status-empty {
+  background: var(--matrix-empty-bg);
+  border-color: var(--matrix-empty-border);
+  color: var(--matrix-empty-text);
+}
+.m-status-serving {
+  background: var(--matrix-serving-bg);
+  border-color: var(--matrix-serving-border);
+  color: var(--matrix-serving-text);
+}
+.m-status-prebooked {
+  background: var(--matrix-booked-bg);
+  border-color: var(--matrix-booked-border);
+  color: var(--matrix-booked-text);
+}
+
+/* INDICATOR ĐANG PHỤC VỤ MỚI */
+.vr-m-indicator {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  padding: 1px;
+  background: white;
+  border-radius: 2px;
+  display: flex;
+  color: var(--matrix-serving-icon);
+  animation: vr-blink-icon 1s infinite;
+}
+@keyframes vr-blink-icon {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+}
+
+/* ================== NÚT BẤM (SOLID COLORS) ================== */
+.vr-btn-sm {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vr-btn-sm:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.vr-btn-sm:active {
+  transform: translateY(0);
+}
+
+.vr-btn-solid-success {
+  background-color: var(--success-solid);
+  color: #fff;
+}
+.vr-btn-solid-danger {
+  background-color: var(--danger-solid);
+  color: #fff;
+  width: 100%;
+  justify-content: center;
+}
+
+/* MODALS */
+.vr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vr-modal-content {
+  background: #fff;
+  border-radius: 12px;
+  width: 280px;
+  padding: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  animation: vrSlideUp 0.3s ease-out;
+}
+.vr-modal-md {
+  width: 360px;
+}
+.vr-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.vr-modal-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin: 0;
+  color: #1e293b;
+}
+.vr-modal-close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+/* UTILS */
+.vr-mini-stat-row {
+  display: flex;
+  gap: 12px;
+  background: #f8fafc;
+  padding: 6px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.vr-ms-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.5rem;
+  color: #64748b;
+}
+.vr-btn-submit-sm {
+  background: #4f46e5;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+.vr-btn-cancel-sm {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.vr-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.vr-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.vr-text-danger {
+  color: var(--danger-solid) !important;
+}
+.vr-text-success {
+  color: var(--success-solid) !important;
+}
+.vr-text-center {
+  text-align: center;
+}
+
+.vr-detail-scroll-area {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.vr-mini-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.55rem;
+}
+
+.vr-mini-data-table th {
+  text-align: left;
+  padding: 8px;
+  color: #94a3b8;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.vr-mini-data-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #f8fafc;
+}
+
+.vr-text-warning {
+  color: #f59e0b !important;
+  font-weight: 800;
+}
