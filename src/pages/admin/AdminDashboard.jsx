@@ -33,6 +33,7 @@ export default function AdminDashboard() {
   const [timeFilter, setTimeFilter] = useState("today");
   const [revProfFilter, setRevProfFilter] = useState("week");
   const [billStats, setBillStats] = useState([]);
+  const [topItems, setTopItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const { authFetch } = useAuth();
@@ -53,9 +54,10 @@ export default function AdminDashboard() {
       try {
         setLoading(true);
 
-        const [historyRes, statsRes] = await Promise.all([
+        const [historyRes, statsRes, salesRes] = await Promise.all([
           authFetchRef.current(`${API_URL}/bills/history`),
           authFetchRef.current(`${API_URL}/bills/stats`),
+          authFetchRef.current(`${API_URL}/profit/sales-summary`),
         ]);
 
         if (!historyRes.ok) {
@@ -98,6 +100,20 @@ export default function AdminDashboard() {
         setBillStats(
           Array.isArray(statsData) ? statsData : statsData?.daily || [],
         );
+
+        if (salesRes.ok) {
+          const salesData = await salesRes.json();
+          const sorted = salesData
+            .sort((a, b) => b.SoldQty - a.SoldQty)
+            .slice(0, 5)
+            .map((item) => ({
+              id: item.MenuItemID,
+              name: item.ItemName,
+              qty: item.SoldQty,
+              revenue: item.TotalProfit, // Hiển thị lợi nhuận của món ăn
+            }));
+          setTopItems(sorted);
+        }
       } catch (error) {
         console.error("Lỗi tải dữ liệu AdminDashboard:", error);
       } finally {
@@ -138,34 +154,42 @@ export default function AdminDashboard() {
     empty: emptyCount,
   };
 
-  const revenueProfitData = {
-    week: [
-      { name: "T2", revenue: 4500000, profit: 1350000 },
-      { name: "T3", revenue: 5200000, profit: 1600000 },
-      { name: "T4", revenue: 4800000, profit: 1400000 },
-      { name: "T5", revenue: 6100000, profit: 1900000 },
-      { name: "T6", revenue: 8900000, profit: 2800000 },
-      { name: "T7", revenue: 12500000, profit: 4200000 },
-      { name: "CN", revenue: 11200000, profit: 3600000 },
-    ],
-    month: [
-      { name: "Tuần 1", revenue: 32000000, profit: 10500000 },
-      { name: "Tuần 2", revenue: 35500000, profit: 11200000 },
-      { name: "Tuần 3", revenue: 28000000, profit: 8900000 },
-      { name: "Tuần 4", revenue: 41000000, profit: 13500000 },
-    ],
-    quarter: [
-      { name: "Tháng 1", revenue: 120000000, profit: 38000000 },
-      { name: "Tháng 2", revenue: 145000000, profit: 46000000 },
-      { name: "Tháng 3", revenue: 160000000, profit: 52000000 },
-    ],
-    year: [
-      { name: "Q1", revenue: 425000000, profit: 136000000 },
-      { name: "Q2", revenue: 380000000, profit: 120000000 },
-      { name: "Q3", revenue: 410000000, profit: 131000000 },
-      { name: "Q4", revenue: 520000000, profit: 175000000 },
-    ],
-  };
+  const revenueProfitData = React.useMemo(() => {
+    const realWeekData = billStats.map((item) => ({
+      name: item.date,
+      revenue: item.revenue || 0,
+      profit: item.profit || 0,
+    }));
+
+    return {
+      week: realWeekData.length > 0 ? realWeekData : [
+        { name: "T2", revenue: 4500000, profit: 1350000 },
+        { name: "T3", revenue: 5200000, profit: 1600000 },
+        { name: "T4", revenue: 4800000, profit: 1400000 },
+        { name: "T5", revenue: 6100000, profit: 1900000 },
+        { name: "T6", revenue: 8900000, profit: 2800000 },
+        { name: "T7", revenue: 12500000, profit: 4200000 },
+        { name: "CN", revenue: 11200000, profit: 3600000 },
+      ],
+      month: realWeekData.length > 0 ? realWeekData : [
+        { name: "Tuần 1", revenue: 32000000, profit: 10500000 },
+        { name: "Tuần 2", revenue: 35500000, profit: 11200000 },
+        { name: "Tuần 3", revenue: 28000000, profit: 8900000 },
+        { name: "Tuần 4", revenue: 41000000, profit: 13500000 },
+      ],
+      quarter: realWeekData.length > 0 ? realWeekData : [
+        { name: "Tháng 1", revenue: 120000000, profit: 38000000 },
+        { name: "Tháng 2", revenue: 145000000, profit: 46000000 },
+        { name: "Tháng 3", revenue: 160000000, profit: 52000000 },
+      ],
+      year: realWeekData.length > 0 ? realWeekData : [
+        { name: "Q1", revenue: 425000000, profit: 136000000 },
+        { name: "Q2", revenue: 380000000, profit: 120000000 },
+        { name: "Q3", revenue: 410000000, profit: 131000000 },
+        { name: "Q4", revenue: 520000000, profit: 175000000 },
+      ],
+    };
+  }, [billStats]);
 
   const tableVolumeData = [
     { date: "22/04", served: 42, reserved: 15 },
@@ -182,14 +206,6 @@ export default function AdminDashboard() {
     { name: "Bàn trống", value: emptyCount },
   ].filter((d) => d.value > 0);
   const PIE_COLORS = ["#4f46e5", "#cbd5e1"];
-
-  const topItems = [
-    { id: 3, name: "Phở Bò Kobe", qty: 45, revenue: 6750000 },
-    { id: 5, name: "Lẩu Thái Hải Sản", qty: 28, revenue: 9800000 },
-    { id: 1, name: "Súp Cua", qty: 62, revenue: 2790000 },
-    { id: 2, name: "Salad Cá Ngừ", qty: 54, revenue: 3510000 },
-    { id: 4, name: "Cơm Tấm Sườn Bì", qty: 30, revenue: 1650000 },
-  ];
 
   const recentTransactions = invoices.slice(0, 5).map((inv) => ({
     id: inv.id,

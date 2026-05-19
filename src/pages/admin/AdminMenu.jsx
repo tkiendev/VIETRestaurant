@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { API_URL } from "../../config/api";
+const API_MENU_URL = `${API_URL}/menu-items`;
 import {
   Plus,
   Pencil,
@@ -27,6 +28,8 @@ export default function MenuPage() {
     type: "add",
   });
 
+  const [allIngredients, setAllIngredients] = useState([]);
+
   const [formData, setFormData] = useState({
     menuItemId: null,
     itemName: "",
@@ -34,6 +37,7 @@ export default function MenuPage() {
     price: "",
     imageUrl: "",
     isAvailable: true,
+    ingredients: [],
   });
 
   // =========================================================================
@@ -43,16 +47,18 @@ export default function MenuPage() {
     const uniqueList = [];
     const seenIds = new Set();
 
-    menuItems.forEach((item) => {
-      // Nếu ID danh mục chưa có trong Set thì thêm vào
-      if (!seenIds.has(item.categoryId)) {
-        seenIds.add(item.categoryId);
-        uniqueList.push({
-          id: item.categoryId,
-          name: item.categoryName || `Danh mục ${item.categoryId}`,
-        });
-      }
-    });
+    if (Array.isArray(menuItems)) {
+      menuItems.forEach((item) => {
+        // Nếu ID danh mục chưa có trong Set thì thêm vào
+        if (item && !seenIds.has(item.categoryId)) {
+          seenIds.add(item.categoryId);
+          uniqueList.push({
+            id: item.categoryId,
+            name: item.categoryName || `Danh mục ${item.categoryId}`,
+          });
+        }
+      });
+    }
 
     // Sắp xếp danh sách theo ID tăng dần
     return uniqueList.sort((a, b) => a.id - b.id);
@@ -61,29 +67,50 @@ export default function MenuPage() {
   // =========================================================================
   // 3. GỌI API LẤY DỮ LIỆU (HIỂN THỊ)
   // =========================================================================
+  const fetchAllIngredients = async () => {
+    try {
+      const res = await authFetch(`${API_URL}/ingredients`);
+      if (res.ok) {
+        const data = await res.json();
+        setAllIngredients(data);
+      }
+    } catch (e) {
+      console.error("Lỗi lấy danh sách nguyên liệu:", e);
+    }
+  };
+
   useEffect(() => {
     fetchMenuItems();
+    fetchAllIngredients();
   }, []);
 
   const fetchMenuItems = async () => {
     try {
-      const response = await authFetch(API_URL);
+      const response = await authFetch(API_MENU_URL);
       const data = await response.json();
-      setMenuItems(data);
+      if (Array.isArray(data)) {
+        setMenuItems(data);
+      } else {
+        console.error("Dữ liệu menu tải về không hợp lệ:", data);
+        setMenuItems([]);
+      }
     } catch (error) {
       console.error("Lỗi khi tải dữ liệu từ API:", error);
+      setMenuItems([]);
     }
   };
 
   // Lọc dữ liệu theo tên món và danh mục
   const filteredItems = useMemo(() => {
+    if (!Array.isArray(menuItems)) return [];
     return menuItems.filter((item) => {
+      if (!item) return false;
       const matchSearch = item.itemName
         ? item.itemName.toLowerCase().includes(searchTerm.toLowerCase())
         : false;
       const matchCat =
         categoryFilter === "all" ||
-        item.categoryId.toString() === categoryFilter;
+        (item.categoryId && item.categoryId.toString() === categoryFilter);
       return matchSearch && matchCat;
     });
   }, [menuItems, searchTerm, categoryFilter]);
@@ -100,19 +127,50 @@ export default function MenuPage() {
         price: item.price,
         imageUrl: item.imageUrl || "",
         isAvailable: item.isAvailable,
+        ingredients: item.ingredients || [],
       });
     } else {
       setFormData({
         menuItemId: null,
         itemName: "",
-        // Lấy ID của danh mục đầu tiên có trong mảng categories, nếu mảng trống thì để trống
         categoryId: categories.length > 0 ? categories[0].id : "",
         price: "",
         imageUrl: "",
         isAvailable: true,
+        ingredients: [],
       });
     }
     setModalConfig({ isOpen: true, type });
+  };
+
+  const handleAddIngredientRow = () => {
+    if (allIngredients.length === 0) {
+      alert("Chưa có danh sách nguyên liệu nào!");
+      return;
+    }
+    setFormData((prev) => ({
+      ...prev,
+      ingredients: [
+        ...prev.ingredients,
+        { ingredientId: allIngredients[0].IngredientID, quantity: "" },
+      ],
+    }));
+  };
+
+  const handleRemoveIngredientRow = (idx) => {
+    setFormData((prev) => {
+      const nextIngs = [...prev.ingredients];
+      nextIngs.splice(idx, 1);
+      return { ...prev, ingredients: nextIngs };
+    });
+  };
+
+  const handleIngredientRowChange = (idx, field, value) => {
+    setFormData((prev) => {
+      const nextIngs = [...prev.ingredients];
+      nextIngs[idx][field] = value;
+      return { ...prev, ingredients: nextIngs };
+    });
   };
 
   const handleSave = async (e) => {
@@ -128,17 +186,21 @@ export default function MenuPage() {
       price: parseFloat(formData.price),
       imageUrl: formData.imageUrl || null,
       isAvailable: formData.isAvailable,
+      ingredients: formData.ingredients.map((it) => ({
+        ingredientId: parseInt(it.ingredientId),
+        quantity: parseFloat(it.quantity) || 0,
+      })),
     };
 
     try {
       if (modalConfig.type === "add") {
-        await authFetch(API_URL, {
+        await authFetch(API_MENU_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else {
-        await authFetch(`${API_URL}/${formData.menuItemId}`, {
+        await authFetch(`${API_MENU_URL}/${formData.menuItemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -156,7 +218,7 @@ export default function MenuPage() {
   const handleDelete = async (id) => {
     if (window.confirm("Bạn có chắc chắn muốn xóa món ăn này không?")) {
       try {
-        await authFetch(`${API_URL}/${id}`, {
+        await authFetch(`${API_MENU_URL}/${id}`, {
           method: "DELETE",
         });
         fetchMenuItems();
@@ -292,7 +354,7 @@ export default function MenuPage() {
 
       {modalConfig.isOpen && (
         <div className="vr-modal-overlay">
-          <div className="vr-modal-content">
+          <div className="vr-modal-content" style={{ width: "60%", maxWidth: "60vw" }}>
             <div className="vr-modal-header">
               <h3 className="vr-modal-title">
                 {modalConfig.type === "add"
@@ -402,6 +464,78 @@ export default function MenuPage() {
                     />{" "}
                     Hết hàng
                   </label>
+                </div>
+              </div>
+
+              {/* CÔNG THỨC NGUYÊN LIỆU MÓN ĂN */}
+              <div className="vr-form-group" style={{ borderTop: "1px dashed #cbd5e1", paddingTop: "12px", marginTop: "4px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                  <label style={{ margin: 0, fontSize: "0.55rem", fontWeight: "700" }}>
+                    Công thức & Định lượng nguyên liệu
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAddIngredientRow}
+                    className="vr-btn-primary"
+                    style={{ padding: "4px 8px", fontSize: "0.5rem", background: "#10b981" }}
+                  >
+                    + Thêm dòng
+                  </button>
+                </div>
+
+                <div className="menu-ingredients-list" style={{ display: "flex", flexDirection: "column", gap: "6px", maxHeight: "150px", overflowY: "auto", paddingRight: "4px" }}>
+                  {(!formData.ingredients || formData.ingredients.length === 0) ? (
+                    <span style={{ fontSize: "0.55rem", color: "#94a3b8", fontStyle: "italic" }}>
+                      Chưa cấu hình nguyên liệu nào.
+                    </span>
+                  ) : (
+                    formData.ingredients.map((row, idx) => {
+                      const selectedIng = allIngredients.find(i => i.IngredientID === parseInt(row.ingredientId));
+                      const unitLabel = selectedIng ? selectedIng.Unit : "kg";
+                      return (
+                        <div key={idx} style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <select
+                            value={row.ingredientId}
+                            onChange={(e) => handleIngredientRowChange(idx, "ingredientId", e.target.value)}
+                            className="vr-input"
+                            style={{ flex: 2, padding: "4px 6px" }}
+                            required
+                          >
+                            {allIngredients.map(ing => (
+                              <option key={ing.IngredientID} value={ing.IngredientID}>
+                                {ing.Name}
+                              </option>
+                            ))}
+                          </select>
+                          
+                          <div style={{ display: "flex", alignItems: "center", gap: "4px", flex: 1.2 }}>
+                            <input
+                              type="number"
+                              step="any"
+                              value={row.quantity}
+                              onChange={(e) => handleIngredientRowChange(idx, "quantity", e.target.value)}
+                              className="vr-input"
+                              style={{ padding: "4px 6px", textAlign: "right" }}
+                              placeholder="Số lượng"
+                              required
+                            />
+                            {/* Hiển thị đơn vị động bên cạnh ô nhập */}
+                            <span style={{ fontSize: "0.55rem", color: "#64748b", fontWeight: "bold", width: "24px" }}>
+                              {unitLabel}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveIngredientRow(idx)}
+                            style={{ padding: "4px", background: "transparent", border: "none", color: "#ef4444", cursor: "pointer" }}
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 

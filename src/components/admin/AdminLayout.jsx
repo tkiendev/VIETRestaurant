@@ -14,6 +14,8 @@ import {
   UsersRound,
   Receipt,
   LogOut,
+  Truck,
+  TrendingUp,
 } from "lucide-react";
 import "./Admin.css";
 
@@ -49,6 +51,16 @@ export default function AdminLayout() {
       path: "/system/admin/payments",
       icon: Receipt,
       label: "Quản lý Thanh toán",
+    },
+    {
+      path: "/system/admin/purchases",
+      icon: Truck,
+      label: "Nhập hàng & Nhà cung cấp",
+    },
+    {
+      path: "/system/admin/profit",
+      icon: TrendingUp,
+      label: "Quản lý Lợi nhuận",
     },
   ];
 

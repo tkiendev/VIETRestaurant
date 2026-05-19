@@ -1,0 +1,211 @@
+/* CSS cho trang Phân tích Lợi nhuận AdminProfit */
+
+/* Hàng chỉ số tổng hợp (Metrics Row) */
+.profit-metrics-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.profit-metric-card {
+  flex: 1;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.profit-metric-card .metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.profit-metric-card .metric-icon.bg-blue {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.profit-metric-card .metric-icon.bg-green {
+  background-color: #ecfdf5;
+  color: #10b981;
+}
+
+.profit-metric-card .metric-icon.bg-gold {
+  background-color: #fffbeb;
+  color: #d97706;
+}
+
+.profit-metric-card .metric-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profit-metric-card .metric-label {
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.profit-metric-card .metric-value {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.profit-metric-card .metric-value.text-green {
+  color: #10b981;
+}
+
+.profit-metric-card .metric-value.text-gold {
+  color: #d97706;
+}
+
+/* Biểu đồ panel */
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.chart-panel-header {
+  margin-bottom: 12px;
+}
+
+.chart-panel-header .chart-title {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0;
+}
+
+.chart-panel-header .chart-subtitle {
+  font-size: 0.5rem;
+  color: #94a3b8;
+  display: block;
+  margin-top: 2px;
+}
+
+.chart-container-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.chart-loading {
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: #94a3b8;
+}
+
+/* Tooltip tùy chỉnh cho biểu đồ Recharts */
+.profit-chart-tooltip {
+  background-color: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.profit-chart-tooltip .tooltip-label {
+  font-size: 0.55rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 6px 0;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 4px;
+}
+
+.profit-chart-tooltip .tooltip-value {
+  font-size: 0.55rem;
+  margin: 2px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Bảng phân tích món ăn sub tab */
+.tab-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.tab-menu-profit {
+  display: flex;
+  gap: 6px;
+}
+
+.tab-menu-item {
+  padding: 6px 12px;
+  background: transparent;
+  border: none;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.tab-menu-item:hover {
+  color: #0f172a;
+}
+
+.tab-menu-item.active {
+  color: #4f46e5;
+  border-bottom-color: #4f46e5;
+}
+
+/* Huy hiệu phần trăm tỉ suất lợi nhuận */
+.margin-percent-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.5rem;
+  font-weight: 700;
+}
+
+.margin-percent-badge.high {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+
+.margin-percent-badge.medium {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.margin-percent-badge.low {
+  background-color: #fff1f2;
+  color: #e11d48;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .profit-metrics-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .tab-panel-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+}

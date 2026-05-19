@@ -17,6 +17,8 @@ import AdminTable from "./pages/admin/AdminTable";
 import AdminEmployee from "./pages/admin/StaffPage";
 import AdminCustomer from "./pages/admin/CustomerPage";
 import AdminPayments from "./pages/admin/AdminPayments";
+import AdminPurchases from "./pages/admin/AdminPurchases";
+import AdminProfit from "./pages/admin/AdminProfit";
 
 // ==== client
 import ClientLayout from "./components/client/CustomerLayout";
@@ -119,6 +121,8 @@ export default function App() {
             <Route path="employees" element={<AdminEmployee />} />
             <Route path="customers" element={<AdminCustomer />} />
             <Route path="payments" element={<AdminPayments />} />
+            <Route path="purchases" element={<AdminPurchases />} />
+            <Route path="profit" element={<AdminProfit />} />
           </Route>
         </Route>
 

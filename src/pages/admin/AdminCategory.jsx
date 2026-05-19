@@ -9,6 +9,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { API_URL } from "../../config/api";
+const API_CATEGORY_URL = `${API_URL}/categories`;
 import "./AdminCategory.css"; // Dùng chung file CSS chuẩn của Admin
 
 export default function CategoryPage() {
@@ -39,11 +40,17 @@ export default function CategoryPage() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_CATEGORY_URL);
       const data = await response.json();
-      setCategories(data);
+      if (Array.isArray(data)) {
+        setCategories(data);
+      } else {
+        console.error("Lỗi: Dữ liệu danh mục không hợp lệ", data);
+        setCategories([]);
+      }
     } catch (error) {
       console.error("Lỗi khi tải dữ liệu danh mục:", error);
+      setCategories([]);
     }
   };
 
@@ -80,14 +87,14 @@ export default function CategoryPage() {
     try {
       if (modalConfig.type === "add") {
         // API Thêm mới
-        await fetch(API_URL, {
+        await fetch(API_CATEGORY_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else if (modalConfig.type === "edit") {
         // API Cập nhật
-        await fetch(`${API_URL}/${formData.categoryId}`, {
+        await fetch(`${API_CATEGORY_URL}/${formData.categoryId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -106,7 +113,7 @@ export default function CategoryPage() {
   const handleConfirmDelete = async () => {
     try {
       const response = await fetch(
-        `${API_URL}/${modalConfig.data.categoryId}`,
+        `${API_CATEGORY_URL}/${modalConfig.data.categoryId}`,
         {
           method: "DELETE",
         },
@@ -133,8 +140,9 @@ export default function CategoryPage() {
   // 5. LỌC DỮ LIỆU HIỂN THỊ
   // =========================================================================
   const filteredCategories = useMemo(() => {
+    if (!Array.isArray(categories)) return [];
     return categories.filter((cat) =>
-      (cat.categoryName || "").toLowerCase().includes(searchTerm.toLowerCase()),
+      cat && (cat.categoryName || "").toLowerCase().includes(searchTerm.toLowerCase()),
     );
   }, [categories, searchTerm]);
 
