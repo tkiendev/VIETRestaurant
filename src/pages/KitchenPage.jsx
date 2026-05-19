@@ -46,31 +46,21 @@ export default function KitchenPage() {
     }
   };
 
-  const cancelItemByKitchen = (order) => {
-    // Xóa khỏi hàng đợi bếp
-    const newQueue = kitchenOrders.filter((k) => k.ticketId !== order.ticketId);
-
-    // Xóa khỏi hóa đơn của bàn (để đồng bộ tiền bên Thu Ngân / Order)
-    const newTables = tables.map((t) => {
-      if (t.id === order.tableId) {
-        const updatedItems = (t.orderedItems || []).filter(
-          (item) => item.ticketId !== order.ticketId,
-        );
-        return {
-          ...t,
-          total: updatedItems.reduce(
-            (sum, item) => sum + (item.price || 0) * item.qty,
-            0,
-          ),
-          orderedItems: updatedItems,
-          status: updatedItems.length === 0 ? "empty" : t.status,
-        };
-      }
-      return t;
-    });
-
-    updateGlobalState({ kitchenQueue: newQueue, tables: newTables });
-    showToast("Đã hủy món", "info");
+  const cancelItemByKitchen = async (order) => {
+    try {
+      const res = await fetch(
+        `${API_URL}/bills/1/kitchen-orders/${order.ticketId}`,
+        {
+          method: "DELETE",
+        },
+      );
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      showToast("Đã hủy món thành công", "success");
+    } catch (error) {
+      console.error("Lỗi khi hủy món:", error);
+      showToast("Lỗi hủy món: " + error.message, "error");
+    }
   };
 
   // Phân loại các món theo trạng thái

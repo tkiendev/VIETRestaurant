@@ -183,27 +183,21 @@ export default function OrderPage() {
     }
   };
 
-  const cancelOrderItem = (ticket) => {
-    const newQueue = kitchenQueue.filter((k) => k.ticketId !== ticket.ticketId);
-    const newTables = tables.map((t) => {
-      if (t.id === ticket.tableId) {
-        const updatedItems = (t.orderedItems || []).filter(
-          (item) => item.ticketId !== ticket.ticketId,
-        );
-        return {
-          ...t,
-          total: updatedItems.reduce(
-            (sum, item) => sum + (item.price || 0) * item.qty,
-            0,
-          ),
-          orderedItems: updatedItems,
-          status: updatedItems.length === 0 ? "empty" : t.status,
-        };
-      }
-      return t;
-    });
-    updateGlobalState({ kitchenQueue: newQueue, tables: newTables });
-    showToast("Đã hủy món", "info");
+  const cancelOrderItem = async (ticket) => {
+    try {
+      const res = await fetch(
+        `${API_URL}/bills/1/kitchen-orders/${ticket.ticketId}`,
+        {
+          method: "DELETE",
+        },
+      );
+      const data = await res.json();
+      if (!data.success) throw new Error(data.message);
+      showToast("Đã hủy món thành công", "success");
+    } catch (error) {
+      console.error("Lỗi khi hủy món:", error);
+      showToast("Lỗi hủy món: " + error.message, "error");
+    }
   };
 
   // Xóa alert của một bàn (sau khi nhân viên đã xem/xác nhận)

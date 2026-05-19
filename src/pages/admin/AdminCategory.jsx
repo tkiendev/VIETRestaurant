@@ -30,6 +30,8 @@ export default function CategoryPage() {
     categoryName: "",
   });
 
+  const CATEGORY_API_URL = `${API_URL}/categories`;
+
   // =========================================================================
   // 2. GỌI API LẤY DỮ LIỆU (HIỂN THỊ)
   // =========================================================================
@@ -39,7 +41,7 @@ export default function CategoryPage() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(CATEGORY_API_URL);
       const data = await response.json();
       setCategories(data);
     } catch (error) {
@@ -80,14 +82,14 @@ export default function CategoryPage() {
     try {
       if (modalConfig.type === "add") {
         // API Thêm mới
-        await fetch(API_URL, {
+        await fetch(CATEGORY_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else if (modalConfig.type === "edit") {
         // API Cập nhật
-        await fetch(`${API_URL}/${formData.categoryId}`, {
+        await fetch(`${CATEGORY_API_URL}/${formData.categoryId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -106,7 +108,7 @@ export default function CategoryPage() {
   const handleConfirmDelete = async () => {
     try {
       const response = await fetch(
-        `${API_URL}/${modalConfig.data.categoryId}`,
+        `${CATEGORY_API_URL}/${modalConfig.data.categoryId}`,
         {
           method: "DELETE",
         },

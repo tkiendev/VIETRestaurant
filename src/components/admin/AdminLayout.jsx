@@ -10,6 +10,7 @@ import {
   Utensils,
   Coffee,
   Map,
+  TrendingUp,
   Users,
   UsersRound,
   Receipt,
@@ -44,6 +45,16 @@ export default function AdminLayout() {
       path: "/system/admin/customers",
       icon: UsersRound,
       label: "Quản lý Khách hàng",
+    },
+    {
+      path: "/system/admin/profit",
+      icon: TrendingUp,
+      label: "Quản lý Lợi nhuận",
+    },
+    {
+      path: "/system/admin/purchases",
+      icon: Receipt,
+      label: "Nhập nguyên liệu",
     },
     {
       path: "/system/admin/payments",

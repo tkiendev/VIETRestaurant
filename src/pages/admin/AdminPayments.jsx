@@ -40,7 +40,7 @@ export default function AdminPayments() {
   const fetchBills = async () => {
     try {
       setLoading(true);
-      const res = await authFetch(`${API_URL}/history`);
+      const res = await authFetch(`${API_URL}/bills/history`);
       const data = await res.json();
       // Sắp xếp mới nhất lên đầu
       setBills(
@@ -61,7 +61,7 @@ export default function AdminPayments() {
     setDetailLoading(true);
     setSelectedBill({ ...bill, _loading: true });
     try {
-      const res = await authFetch(`${API_URL}/detail/${billId}`);
+      const res = await authFetch(`${API_URL}/bills/detail/${billId}`);
       const data = await res.json();
       setSelectedBill(data);
     } catch (err) {

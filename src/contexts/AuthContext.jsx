@@ -74,21 +74,34 @@ export const AuthProvider = ({ children }) => {
 
       const data = await res.json();
 
-      // Cập nhật state
+      // Chuẩn hóa tên Role từ DB sang Key của Frontend
+      let frontendRoleName = data.roleName || "";
+      const normalizedDbRole = frontendRoleName.toLowerCase().trim();
+      if (normalizedDbRole === "quản trị viên" || normalizedDbRole === "admin") {
+        frontendRoleName = "admin";
+      } else if (normalizedDbRole === "thu ngân") {
+        frontendRoleName = "thu ngân";
+      } else if (normalizedDbRole === "bếp" || normalizedDbRole === "chef") {
+        frontendRoleName = "bếp";
+      } else if (normalizedDbRole === "phục vụ" || normalizedDbRole === "order" || normalizedDbRole === "staff") {
+        frontendRoleName = "order";
+      }
+
+      // Cập nhật state với role đã chuẩn hóa
       setToken(data.token);
       setUser(data.user);
-      setRoleWithPermissions(data.roleName);
+      setRoleWithPermissions(frontendRoleName);
 
       // Lưu vào localStorage để persist qua reload
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
-      localStorage.setItem("role", data.roleName);
+      localStorage.setItem("role", frontendRoleName);
 
-      // Điều hướng theo role
-      if (data.roleName === "admin") navigate("/system/admin/dashboard");
-      else if (data.roleName === "bếp") navigate("/system/kitchen");
-      else if (data.roleName === "thu ngân") navigate("/system/cashier");
-      else if (data.roleName === "order") navigate("/system/order");
+      // Điều hướng theo role đã chuẩn hóa
+      if (frontendRoleName === "admin") navigate("/system/admin/dashboard");
+      else if (frontendRoleName === "bếp") navigate("/system/kitchen");
+      else if (frontendRoleName === "thu ngân") navigate("/system/cashier");
+      else if (frontendRoleName === "order") navigate("/system/order");
       else navigate("/system/order");
 
       return true;

@@ -10,13 +10,15 @@ import CashierPage from "./pages/CashierPage";
 // ==== admin
 import AdminPage from "./pages/admin/AdminPage";
 import AdminLayout from "./components/admin/AdminLayout";
-import AdminDashbroad from "./pages/admin/AdminDashboard";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminMenu from "./pages/admin/AdminMenu";
 import AdminCategory from "./pages/admin/AdminCategory";
 import AdminTable from "./pages/admin/AdminTable";
 import AdminEmployee from "./pages/admin/StaffPage";
 import AdminCustomer from "./pages/admin/CustomerPage";
 import AdminPayments from "./pages/admin/AdminPayments";
+import AdminProfit from "./pages/admin/AdminProfit";
+import AdminPurchases from "./pages/admin/AdminPurchases";
 
 // ==== client
 import ClientLayout from "./components/client/CustomerLayout";
@@ -106,12 +108,8 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route
-              index
-              path="dashboard"
-              element={<AdminDashbroad />}
-              replace
-            />
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="test" element={<AdminPage />} />
             <Route path="menu" element={<AdminMenu />} />
             <Route path="categories" element={<AdminCategory />} />
@@ -119,6 +117,8 @@ export default function App() {
             <Route path="employees" element={<AdminEmployee />} />
             <Route path="customers" element={<AdminCustomer />} />
             <Route path="payments" element={<AdminPayments />} />
+            <Route path="profit" element={<AdminProfit />} />
+            <Route path="purchases" element={<AdminPurchases />} />
           </Route>
         </Route>
 

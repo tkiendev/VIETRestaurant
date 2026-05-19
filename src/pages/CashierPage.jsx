@@ -110,12 +110,14 @@ export default function CashierPage() {
   const [selectedTableId, setSelectedTableId] = useState(null);
 
   const createCustomerIfNeeded = async () => {
-    const fullName = customerInfo.fullName?.trim() || "";
+    let fullName = customerInfo.fullName?.trim() || "";
     const phone = customerInfo.phone?.trim() || "";
     const address = customerInfo.address?.trim() || "";
 
-    if (!fullName && !phone && !address) {
-      return null;
+    if (!fullName) {
+      const currentTable = tables.find((t) => t.id === selectedTableId);
+      const tableName = currentTable ? currentTable.name : "";
+      fullName = tableName ? `Khách vãng lai (${tableName})` : "Khách vãng lai";
     }
 
     try {

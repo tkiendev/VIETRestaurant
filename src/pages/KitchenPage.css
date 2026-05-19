@@ -145,6 +145,7 @@
   padding: 8px 12px;
   color: white;
   flex-shrink: 0;
+  margin: 0 !important;
 }
 .section-header-title {
   display: flex;

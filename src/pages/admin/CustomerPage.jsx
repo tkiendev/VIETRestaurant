@@ -125,29 +125,91 @@ export default function CustomerPage() {
       });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (modal.type === "add") {
-      setCustomers([
-        ...customers,
-        {
-          ...formData,
-          id: Date.now(),
+    const payload = {
+      fullName: formData.fullName,
+      phone: formData.phone,
+      email: formData.email,
+      address: formData.address,
+    };
+
+    try {
+      if (modal.type === "add") {
+        const res = await fetch(API_CUSTOMERS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Lỗi lưu khách hàng");
+
+        const user = data.customer;
+        const newCust = {
+          id: user.userID,
+          fullName: user.fullName || "",
+          phone: user.phone || "",
+          email: user.email || "",
+          address: user.address || "",
+          avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName)}`,
           totalSpent: 0,
           visitCount: 0,
-          avatar:
-            formData.avatar ||
-            `https://api.dicebear.com/7.x/initials/svg?seed=${formData.fullName}`,
-        },
-      ]);
-    } else {
-      setCustomers(
-        customers.map((c) =>
-          c.id === modal.data.id ? { ...c, ...formData } : c,
-        ),
-      );
+        };
+        setCustomers([...customers, newCust]);
+        setSelectedCustomerId(newCust.id);
+      } else {
+        const res = await fetch(`${API_CUSTOMERS_URL}/${modal.data.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Lỗi cập nhật khách hàng");
+
+        const user = data.customer;
+        setCustomers(
+          customers.map((c) =>
+            c.id === modal.data.id
+              ? {
+                  ...c,
+                  fullName: user.fullName,
+                  phone: user.phone,
+                  email: user.email,
+                  address: user.address,
+                  avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.fullName)}`,
+                }
+              : c
+          )
+        );
+      }
+      setModal({ isOpen: false, type: "", data: null });
+    } catch (error) {
+      console.error("Lỗi khi lưu khách hàng:", error);
+      alert(error.message);
     }
-    setModal({ isOpen: false, type: "", data: null });
+  };
+
+  const handleDeleteCustomer = async (id, fullName) => {
+    if (window.confirm(`Bạn có chắc chắn muốn xóa khách hàng "${fullName}" không?`)) {
+      try {
+        const res = await fetch(`${API_CUSTOMERS_URL}/${id}`, {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Lỗi xóa khách hàng");
+
+        const updatedCustomers = customers.filter((x) => x.id !== id);
+        setCustomers(updatedCustomers);
+        if (updatedCustomers.length > 0) {
+          setSelectedCustomerId(updatedCustomers[0].id);
+        } else {
+          setSelectedCustomerId(null);
+        }
+      } catch (error) {
+        console.error("Lỗi xóa khách hàng:", error);
+        alert(error.message);
+      }
+    }
   };
 
   return (
@@ -214,13 +276,9 @@ export default function CustomerPage() {
                 </button>
                 <button
                   className="vr-btn-del-cust"
-                  onClick={() =>
-                    setCustomers(
-                      customers.filter((x) => x.id !== activeCustomer.id),
-                    )
-                  }
+                  onClick={() => handleDeleteCustomer(activeCustomer.id, activeCustomer.fullName)}
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={12} /> Xóa
                 </button>
               </div>
             </div>

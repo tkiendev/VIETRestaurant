@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { formatMoney } from "../../utils/helpers";
-import "./AdminDashboard.css";
+import "./AdminMenu.css";
 
 export default function MenuPage() {
   const { authFetch } = useAuth();
@@ -19,8 +19,12 @@ export default function MenuPage() {
   // 1. STATE QUẢN LÝ DỮ LIỆU
   // =========================================================================
   const [menuItems, setMenuItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+
+  const MENU_API_URL = `${API_URL}/menu-items`;
+  const CATEGORY_API_URL = `${API_URL}/categories`;
 
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
@@ -35,16 +39,17 @@ export default function MenuPage() {
     imageUrl: "",
     isAvailable: true,
   });
+  const [availableIngredients, setAvailableIngredients] = useState([]);
+  const [ingredientsRows, setIngredientsRows] = useState([]);
 
   // =========================================================================
   // 2. TỰ ĐỘNG LẤY DANH MỤC TỪ DỮ LIỆU MENU
   // =========================================================================
-  const categories = useMemo(() => {
+  const categoryOptions = useMemo(() => {
     const uniqueList = [];
     const seenIds = new Set();
 
     menuItems.forEach((item) => {
-      // Nếu ID danh mục chưa có trong Set thì thêm vào
       if (!seenIds.has(item.categoryId)) {
         seenIds.add(item.categoryId);
         uniqueList.push({
@@ -54,7 +59,6 @@ export default function MenuPage() {
       }
     });
 
-    // Sắp xếp danh sách theo ID tăng dần
     return uniqueList.sort((a, b) => a.id - b.id);
   }, [menuItems]);
 
@@ -63,15 +67,40 @@ export default function MenuPage() {
   // =========================================================================
   useEffect(() => {
     fetchMenuItems();
+    fetchCategories();
+    fetchIngredients();
   }, []);
+
+  const fetchIngredients = async () => {
+    try {
+      const res = await authFetch(`${API_URL}/ingredients`);
+      const data = await res.json();
+      setAvailableIngredients(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Can't load ingredients", err);
+    }
+  };
 
   const fetchMenuItems = async () => {
     try {
-      const response = await authFetch(API_URL);
+      const response = await authFetch(MENU_API_URL);
       const data = await response.json();
       setMenuItems(data);
     } catch (error) {
-      console.error("Lỗi khi tải dữ liệu từ API:", error);
+      console.error("Lỗi khi tải dữ liệu từ API món ăn:", error);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await authFetch(CATEGORY_API_URL);
+      const data = await response.json();
+      setCategories(data);
+      if (!formData.categoryId && data.length > 0) {
+        setFormData((prev) => ({ ...prev, categoryId: data[0].categoryId }));
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải danh mục:", error);
     }
   };
 
@@ -101,16 +130,18 @@ export default function MenuPage() {
         imageUrl: item.imageUrl || "",
         isAvailable: item.isAvailable,
       });
+      setIngredientsRows([]);
     } else {
       setFormData({
         menuItemId: null,
         itemName: "",
         // Lấy ID của danh mục đầu tiên có trong mảng categories, nếu mảng trống thì để trống
-        categoryId: categories.length > 0 ? categories[0].id : "",
+        categoryId: categories.length > 0 ? categories[0].categoryId : "",
         price: "",
         imageUrl: "",
         isAvailable: true,
       });
+      setIngredientsRows([]);
     }
     setModalConfig({ isOpen: true, type });
   };
@@ -128,17 +159,18 @@ export default function MenuPage() {
       price: parseFloat(formData.price),
       imageUrl: formData.imageUrl || null,
       isAvailable: formData.isAvailable,
+      ingredients: ingredientsRows,
     };
 
     try {
       if (modalConfig.type === "add") {
-        await authFetch(API_URL, {
+        await authFetch(MENU_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
       } else {
-        await authFetch(`${API_URL}/${formData.menuItemId}`, {
+        await authFetch(`${MENU_API_URL}/${formData.menuItemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
@@ -147,16 +179,36 @@ export default function MenuPage() {
 
       fetchMenuItems();
       setModalConfig({ isOpen: false, type: "add" });
+      setIngredientsRows([]);
     } catch (error) {
       console.error("Lỗi khi lưu dữ liệu:", error);
       alert("Có lỗi xảy ra khi lưu món ăn!");
     }
   };
 
+  const addIngredientRow = () => {
+    setIngredientsRows([
+      ...ingredientsRows,
+      { ingredientId: null, name: "", quantity: "", unit: "", unitCost: "" },
+    ]);
+  };
+
+  const updateIngredientRow = (index, key, value) => {
+    const newRows = [...ingredientsRows];
+    newRows[index][key] = value;
+    setIngredientsRows(newRows);
+  };
+
+  const removeIngredientRow = (index) => {
+    const newRows = [...ingredientsRows];
+    newRows.splice(index, 1);
+    setIngredientsRows(newRows);
+  };
+
   const handleDelete = async (id) => {
     if (window.confirm("Bạn có chắc chắn muốn xóa món ăn này không?")) {
       try {
-        await authFetch(`${API_URL}/${id}`, {
+        await authFetch(`${MENU_API_URL}/${id}`, {
           method: "DELETE",
         });
         fetchMenuItems();
@@ -197,8 +249,8 @@ export default function MenuPage() {
             >
               <option value="all">Tất cả danh mục</option>
               {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
+                <option key={cat.categoryId} value={cat.categoryId}>
+                  {cat.categoryName}
                 </option>
               ))}
             </select>
@@ -341,8 +393,8 @@ export default function MenuPage() {
                       <option value="">Đang tải...</option>
                     )}
                     {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
+                      <option key={cat.categoryId} value={cat.categoryId}>
+                        {cat.categoryName}
                       </option>
                     ))}
                   </select>
@@ -402,6 +454,91 @@ export default function MenuPage() {
                     />{" "}
                     Hết hàng
                   </label>
+                </div>
+              </div>
+
+              <div className="vr-form-group">
+                <label>Nguyên liệu (Công thức)</label>
+                <div>
+                  {ingredientsRows.map((row, idx) => (
+                    <div
+                      key={idx}
+                      style={{ display: "flex", gap: 8, marginBottom: 6 }}
+                    >
+                      <select
+                        value={row.ingredientId || ""}
+                        onChange={(e) =>
+                          updateIngredientRow(
+                            idx,
+                            "ingredientId",
+                            e.target.value ? parseInt(e.target.value) : null,
+                          )
+                        }
+                        className="vr-input"
+                        style={{ flex: 2 }}
+                      >
+                        <option value="">-- Chọn nguyên liệu --</option>
+                        {availableIngredients.map((ing) => (
+                          <option
+                            key={ing.IngredientID}
+                            value={ing.IngredientID}
+                          >
+                            {ing.Name}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        placeholder="Tên (nếu mới)"
+                        value={row.name}
+                        onChange={(e) =>
+                          updateIngredientRow(idx, "name", e.target.value)
+                        }
+                        className="vr-input"
+                        style={{ flex: 2 }}
+                      />
+                      <input
+                        placeholder="Số lượng"
+                        value={row.quantity}
+                        onChange={(e) =>
+                          updateIngredientRow(idx, "quantity", e.target.value)
+                        }
+                        className="vr-input"
+                        style={{ width: 120 }}
+                      />
+                      <input
+                        placeholder="Đơn vị"
+                        value={row.unit}
+                        onChange={(e) =>
+                          updateIngredientRow(idx, "unit", e.target.value)
+                        }
+                        className="vr-input"
+                        style={{ width: 100 }}
+                      />
+                      <input
+                        placeholder="Giá vốn"
+                        value={row.unitCost}
+                        onChange={(e) =>
+                          updateIngredientRow(idx, "unitCost", e.target.value)
+                        }
+                        className="vr-input"
+                        style={{ width: 120 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeIngredientRow(idx)}
+                        className="vr-btn-cancel"
+                      >
+                        X
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={addIngredientRow}
+                    className="vr-btn-secondary"
+                  >
+                    Thêm nguyên liệu
+                  </button>
                 </div>
               </div>
 

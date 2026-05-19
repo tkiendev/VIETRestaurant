@@ -480,8 +480,9 @@
 
 .vr-modal-content {
   background-color: var(--bg-card);
-  width: 100%;
-  max-width: 340px;
+  width: min(60vw, 900px);
+  max-width: 900px;
+  min-width: 520px;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-hover);
   display: flex;

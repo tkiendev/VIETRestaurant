@@ -213,10 +213,58 @@ export default function Layout() {
             : data.newStatus === "Đang phục vụ"
               ? "serving"
               : "empty";
-        const newTables = prev.tables.map((t) =>
-          t.id === data.tableId ? { ...t, status: newStatus } : t,
-        );
+        const newTables = prev.tables.map((t) => {
+          if (t.id === data.tableId) {
+            if (newStatus === "empty") {
+              return { ...t, status: newStatus, total: 0, orderedItems: [] };
+            }
+            return { ...t, status: newStatus };
+          }
+          return t;
+        });
         return { ...prev, tables: newTables };
+      });
+    });
+
+    socket.on("kitchen_order_cancelled", (data) => {
+      console.log("kitchen_order_cancelled received:", data);
+      setGlobalState((prev) => {
+        const newQueue = prev.kitchenQueue.filter(
+          (k) => k.ticketId !== data.kitchenOrderId,
+        );
+
+        const newTables = prev.tables.map((t) => {
+          if (t.id === data.tableId) {
+            const updatedItems = (t.orderedItems || []).filter(
+              (item) => item.ticketId !== data.kitchenOrderId,
+            );
+            const statusMapped = data.newTableStatus === "empty" ? "empty" : t.status;
+            return {
+              ...t,
+              total: data.newTotal !== undefined ? data.newTotal : updatedItems.reduce(
+                (sum, item) => sum + (item.price || 0) * item.qty,
+                0,
+              ),
+              orderedItems: updatedItems,
+              status: statusMapped,
+            };
+          }
+          return t;
+        });
+
+        const newTableAlerts = { ...prev.tableAlerts };
+        if (newTableAlerts[data.tableId]) {
+          newTableAlerts[data.tableId] = newTableAlerts[data.tableId].filter(
+            (alert) => alert.ticketId !== data.kitchenOrderId,
+          );
+        }
+
+        return {
+          ...prev,
+          kitchenQueue: newQueue,
+          tables: newTables,
+          tableAlerts: newTableAlerts,
+        };
       });
     });
 

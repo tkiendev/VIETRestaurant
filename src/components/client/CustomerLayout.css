@@ -277,8 +277,8 @@ img { max-width: 100%; }
   line-height: 1.2;
 }
 .section-title span { color: var(--gold); font-style: italic; }
-.section-header { text-align: center; margin-bottom: 56px; }
-.section-header .section-desc {
+.customer-layout-container .section-header { text-align: center; margin-bottom: 56px; }
+.customer-layout-container .section-header .section-desc {
   font-size: 16px; color: var(--text-muted);
   max-width: 520px; margin: 14px auto 0;
 }
