@@ -19,11 +19,13 @@ import {
   History,
 } from "lucide-react";
 import { API_URL } from "../../config/api";
+import { useAuth } from "../../contexts/AuthContext";
 import "./CustomerPage.css";
 
 const API_CUSTOMERS_URL = `${API_URL}/customers`;
 
 export default function CustomerPage() {
+  const { authFetch } = useAuth();
   // --- 1. DỮ LIỆU KHÁCH HÀNG ---
   const [customers, setCustomers] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -42,7 +44,7 @@ export default function CustomerPage() {
   useEffect(() => {
     const fetchCustomers = async () => {
       try {
-        const res = await fetch(API_CUSTOMERS_URL);
+        const res = await authFetch(API_CUSTOMERS_URL);
         const data = await res.json();
         const mapped = Array.isArray(data)
           ? data.map((user) => ({
@@ -69,7 +71,7 @@ export default function CustomerPage() {
 
     const fetchInvoices = async () => {
       try {
-        const res = await fetch(`${API_URL}/bills/history`);
+        const res = await authFetch(`${API_URL}/bills/history`);
         const data = await res.json();
         if (Array.isArray(data)) {
           setInvoices(data);

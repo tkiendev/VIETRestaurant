@@ -18,14 +18,24 @@ const readLocal = (key, parse = false) => {
   }
 };
 
+const mapBackendRoleToFrontendRole = (backendRole) => {
+  if (!backendRole) return "";
+  const r = backendRole.toLowerCase().trim();
+  if (r === "quản trị viên" || r === "admin") return "admin";
+  if (r === "thu ngân") return "thu ngân";
+  if (r === "bếp" || r === "chef") return "bếp";
+  if (r === "phục vụ" || r === "order" || r === "staff") return "order";
+  return r;
+};
+
 export const AuthProvider = ({ children }) => {
   // Khởi tạo STATE trực tiếp từ localStorage ngay lập tức
   // → tránh race condition khi reload trang
   const [token, setToken] = useState(() => readLocal("token"));
   const [user, setUser] = useState(() => readLocal("user", true));
-  const [role, setRole] = useState(() => readLocal("role"));
+  const [role, setRole] = useState(() => mapBackendRoleToFrontendRole(readLocal("role")));
   const [permissions, setPermissions] = useState(() =>
-    getPermissionsForRole(readLocal("role")),
+    getPermissionsForRole(mapBackendRoleToFrontendRole(readLocal("role"))),
   );
   // Flag: đã khởi tạo xong (dùng cho ProtectedRoute để tránh redirect sớm)
   const [isInitialized, setIsInitialized] = useState(true);
@@ -33,8 +43,9 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const setRoleWithPermissions = (roleName) => {
-    setRole(roleName);
-    setPermissions(getPermissionsForRole(roleName));
+    const feRole = mapBackendRoleToFrontendRole(roleName);
+    setRole(feRole);
+    setPermissions(getPermissionsForRole(feRole));
   };
 
   // Monkey-patch window.fetch để tự động đính token vào mọi request
@@ -74,21 +85,23 @@ export const AuthProvider = ({ children }) => {
 
       const data = await res.json();
 
+      const feRole = mapBackendRoleToFrontendRole(data.roleName);
+
       // Cập nhật state
       setToken(data.token);
       setUser(data.user);
-      setRoleWithPermissions(data.roleName);
+      setRoleWithPermissions(feRole);
 
       // Lưu vào localStorage để persist qua reload
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
-      localStorage.setItem("role", data.roleName);
+      localStorage.setItem("role", feRole);
 
       // Điều hướng theo role
-      if (data.roleName === "admin") navigate("/system/admin/dashboard");
-      else if (data.roleName === "bếp") navigate("/system/kitchen");
-      else if (data.roleName === "thu ngân") navigate("/system/cashier");
-      else if (data.roleName === "order") navigate("/system/order");
+      if (feRole === "admin") navigate("/system/admin/dashboard");
+      else if (feRole === "bếp") navigate("/system/kitchen");
+      else if (feRole === "thu ngân") navigate("/system/cashier");
+      else if (feRole === "order") navigate("/system/order");
       else navigate("/system/order");
 
       return true;

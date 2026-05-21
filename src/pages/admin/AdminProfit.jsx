@@ -178,11 +178,11 @@ export default function AdminProfit() {
         </div>
       </div>
 
-      {/* 3. BIỂU ĐỒ DOANH THU & LỢI NHUẬN THỰC TẾ 7 NGÀY */}
+      {/* 3. BIỂU ĐỒ & BẢNG DOANH THU & LỢI NHUẬN THỰC TẾ 7 NGÀY */}
       <div className="vr-panel chart-panel">
         <div className="chart-panel-header">
-          <h3 className="chart-title">Biểu đồ Phân tích Doanh thu & Lợi nhuận Thực tế (7 Ngày gần nhất)</h3>
-          <span className="chart-subtitle">Cột: Doanh thu | Đường: Lợi nhuận</span>
+          <h3 className="chart-title">Phân tích Doanh thu & Lợi nhuận Thực tế (7 Ngày gần nhất)</h3>
+          <span className="chart-subtitle">Cột: Doanh thu (từ tổng tiền hóa đơn) | Đường: Lợi nhuận</span>
         </div>
         <div className="chart-container-wrapper">
           {loading ? (
@@ -216,6 +216,33 @@ export default function AdminProfit() {
             </ResponsiveContainer>
           )}
         </div>
+        
+        {/* BẢNG DOANH THU VÀ LỢI NHUẬN CHI TIẾT THEO NGÀY */}
+        {!loading && billStats?.daily && billStats.daily.length > 0 && (
+          <div className="vr-panel-body vr-scrollbar" style={{ marginTop: '20px', borderTop: '1px solid #f1f5f9', paddingTop: '16px' }}>
+            <h4 style={{ marginBottom: '12px', fontSize: '0.9rem', color: '#334155' }}>Bảng Doanh Thu & Lợi Nhuận Chi Tiết (Theo Hóa Đơn)</h4>
+            <table className="vr-table">
+              <thead>
+                <tr>
+                  <th width="20%">Ngày</th>
+                  <th width="20%" className="vr-text-center">Số lượng HĐ</th>
+                  <th width="30%" className="vr-text-right">Doanh thu (Tổng tiền HĐ)</th>
+                  <th width="30%" className="vr-text-right">Lợi nhuận</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...billStats.daily].reverse().map((day, idx) => (
+                  <tr key={idx}>
+                    <td className="vr-font-bold">{day.date}</td>
+                    <td className="vr-text-center">{day.completed} đơn</td>
+                    <td className="vr-text-right vr-text-primary vr-font-bold">{formatMoney(day.revenue)}</td>
+                    <td className="vr-text-right vr-text-success vr-font-bold" style={{ color: '#10b981' }}>{formatMoney(day.profit)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* 4. PHÂN TÍCH THEO MÓN ĂN */}
@@ -260,9 +287,10 @@ export default function AdminProfit() {
               <thead>
                 <tr>
                   <th width="10%" className="vr-text-center">Mã món</th>
-                  <th width="45%">Tên món ăn</th>
-                  <th width="20%" className="vr-text-center">Số lượng đã bán</th>
-                  <th width="25%" className="vr-text-right">Tổng lợi nhuận thực tế</th>
+                  <th width="35%">Tên món ăn</th>
+                  <th width="15%" className="vr-text-center">Số lượng đã bán</th>
+                  <th width="20%" className="vr-text-right">Tổng Doanh thu</th>
+                  <th width="20%" className="vr-text-right">Tổng lợi nhuận thực tế</th>
                 </tr>
               </thead>
               <tbody>
@@ -280,7 +308,10 @@ export default function AdminProfit() {
                       </td>
                       <td className="vr-font-bold">{item.itemName}</td>
                       <td className="vr-text-center vr-font-bold">{item.soldQty}</td>
-                      <td className="vr-text-right vr-text-primary vr-font-bold">
+                      <td className="vr-text-right vr-font-bold">
+                        {formatMoney(item.totalRevenue)}
+                      </td>
+                      <td className="vr-text-right vr-text-success vr-font-bold" style={{ color: '#10b981' }}>
                         {formatMoney(item.totalProfit)}
                       </td>
                     </tr>

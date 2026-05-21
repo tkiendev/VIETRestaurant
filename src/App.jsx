@@ -31,6 +31,8 @@ import { CustomerAuthProvider } from "./contexts/CustomerAuthContext";
 
 // === test
 import DemoChat from "./test/DemoChat";
+import ProfilePage from "./pages/system/ProfilePage";
+import SettingsPage from "./pages/system/SettingsPage";
 
 import { AuthProvider } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -114,6 +116,7 @@ export default function App() {
               element={<AdminDashbroad />}
               replace
             />
+
             <Route path="test" element={<AdminPage />} />
             <Route path="menu" element={<AdminMenu />} />
             <Route path="categories" element={<AdminCategory />} />
@@ -123,6 +126,8 @@ export default function App() {
             <Route path="payments" element={<AdminPayments />} />
             <Route path="purchases" element={<AdminPurchases />} />
             <Route path="profit" element={<AdminProfit />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>
 

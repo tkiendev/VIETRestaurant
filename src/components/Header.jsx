@@ -214,10 +214,10 @@ export default function Header({ kitchenAlertCount }) {
                   </div>
                 </div>
                 <div className="profile-actions">
-                  <button className="profile-action-btn">
+                  <button className="profile-action-btn" onClick={() => { navigate("/system/admin/profile"); closeAllMenus(); }}>
                     <User size={14} /> Hồ sơ cá nhân
                   </button>
-                  <button className="profile-action-btn">
+                  <button className="profile-action-btn" onClick={() => { navigate("/system/admin/settings"); closeAllMenus(); }}>
                     <Settings size={14} /> Cài đặt hệ thống
                   </button>
                   <div className="divider"></div>

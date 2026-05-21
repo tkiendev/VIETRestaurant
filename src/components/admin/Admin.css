@@ -80,6 +80,27 @@
   color: var(--danger);
 }
 
+/* Phần Hồ sơ & Cài đặt — tách biệt với menu chính */
+.sidebar-profile-section {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-profile-section::before {
+  content: "TÀI KHOẢN";
+  display: block;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  opacity: 0.6;
+  padding: 0 12px 4px;
+}
+
+
 /* Khung hiển thị nội dung các trang con (Bên phải) */
 .admin-main-content {
   flex: 1;

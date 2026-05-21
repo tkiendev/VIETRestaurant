@@ -107,10 +107,10 @@ export default function AdminDashboard() {
             .sort((a, b) => b.SoldQty - a.SoldQty)
             .slice(0, 5)
             .map((item) => ({
-              id: item.MenuItemID,
-              name: item.ItemName,
-              qty: item.SoldQty,
-              revenue: item.TotalProfit, // Hiển thị lợi nhuận của món ăn
+              id: item.menuItemId || item.MenuItemID,
+              name: item.itemName || item.ItemName,
+              qty: item.soldQty || item.SoldQty,
+              revenue: item.totalRevenue || item.TotalRevenue || 0, // Cập nhật: Lấy TotalRevenue
             }));
           setTopItems(sorted);
         }

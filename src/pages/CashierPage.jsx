@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { formatMoney, getStatsByRange } from "../utils/helpers";
 import { API_URL } from "../config/api";
+import { useAuth } from "../contexts/AuthContext";
 import "./CashierPage.css";
 
 const API_FLOORS_URL = `${API_URL}/floors`;
@@ -25,6 +26,7 @@ const API_CUSTOMERS_URL = `${API_URL}/customers`;
 
 export default function CashierPage() {
   const { globalState, updateGlobalState, showToast } = useOutletContext();
+  const { authFetch } = useAuth();
   const menu = globalState?.menu || [];
   const kitchenQueue = globalState?.kitchenQueue || [];
   const invoices = globalState?.invoices || [];
@@ -32,6 +34,7 @@ export default function CashierPage() {
   const [apiFloors, setApiFloors] = useState([]);
   const [apiAreas, setApiAreas] = useState([]);
   const [apiTables, setApiTables] = useState([]);
+  const [customers, setCustomers] = useState([]);
 
   useEffect(() => {
     fetchData();
@@ -50,14 +53,16 @@ export default function CashierPage() {
 
   const fetchData = async () => {
     try {
-      const [resFloors, resAreas, resTables] = await Promise.all([
-        fetch(API_FLOORS_URL).then((r) => r.json()),
-        fetch(API_AREAS_URL).then((r) => r.json()),
-        fetch(API_TABLES_URL).then((r) => r.json()),
+      const [resFloors, resAreas, resTables, resCustomers] = await Promise.all([
+        authFetch(API_FLOORS_URL).then((r) => r.json()),
+        authFetch(API_AREAS_URL).then((r) => r.json()),
+        authFetch(API_TABLES_URL).then((r) => r.json()),
+        authFetch(API_CUSTOMERS_URL).then((r) => r.json()),
       ]);
       setApiFloors(resFloors);
       setApiAreas(resAreas);
       setApiTables(resTables);
+      setCustomers(resCustomers);
     } catch (error) {
       console.error("Lỗi khi tải dữ liệu từ API:", error);
     }
@@ -108,14 +113,16 @@ export default function CashierPage() {
   const [activeFloor, setActiveFloor] = useState("Tầng 1");
   const [activeArea, setActiveArea] = useState("Sảnh Chính");
   const [selectedTableId, setSelectedTableId] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const createCustomerIfNeeded = async () => {
-    const fullName = customerInfo.fullName?.trim() || "";
-    const phone = customerInfo.phone?.trim() || "";
-    const address = customerInfo.address?.trim() || "";
+    let fullName = customerInfo.fullName?.trim() || "";
+    let phone = customerInfo.phone?.trim() || "";
+    let address = customerInfo.address?.trim() || "";
 
     if (!fullName && !phone && !address) {
-      return null;
+      fullName = "Khách vãn lai";
+      phone = "";
     }
 
     try {
@@ -146,9 +153,11 @@ export default function CashierPage() {
   };
 
   const processPayment = async (tableId) => {
+    if (isProcessing) return;
     const table = tables.find((t) => t.id === tableId);
     if (!table || table.total === 0) return;
 
+    setIsProcessing(true);
     try {
       let currentBillId = table.currentBillId;
       const customerId = await createCustomerIfNeeded();
@@ -194,6 +203,8 @@ export default function CashierPage() {
     } catch (error) {
       console.error("Lỗi xử lý thanh toán:", error);
       showToast("Lỗi xử lý thanh toán: " + error.message, "error");
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -347,8 +358,8 @@ export default function CashierPage() {
                           <td className="text-right item-price">
                             {formatMoney(
                               item.qty *
-                                (menu.find((m) => m.id === item.itemId)
-                                  ?.price || 0),
+                                (menu.find((m) => m.id === item.itemId || m.menuItemId === item.itemId)
+                                  ?.price || item.price || 0),
                             )}
                           </td>
                         </tr>
@@ -366,28 +377,42 @@ export default function CashierPage() {
                         <input
                           type="text"
                           placeholder="Tên khách hàng"
+                          list="customer-names-list"
                           value={customerInfo.fullName}
-                          onChange={(e) =>
-                            setCustomerInfo({
-                              ...customerInfo,
-                              fullName: e.target.value,
-                            })
-                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const found = customers.find(c => c.fullName === val);
+                            if (found) {
+                                setCustomerInfo({ fullName: found.fullName, phone: found.phone || "", address: found.address || "" });
+                            } else {
+                                setCustomerInfo({ ...customerInfo, fullName: val });
+                            }
+                          }}
                         />
+                        <datalist id="customer-names-list">
+                          {customers.map(c => <option key={c.userID || c.id} value={c.fullName}>{c.phone}</option>)}
+                        </datalist>
                       </div>
                       <div className="input-with-icon">
                         <Phone size={10} />
                         <input
                           type="text"
                           placeholder="Số điện thoại"
+                          list="customer-phones-list"
                           value={customerInfo.phone}
-                          onChange={(e) =>
-                            setCustomerInfo({
-                              ...customerInfo,
-                              phone: e.target.value,
-                            })
-                          }
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const found = customers.find(c => c.phone === val);
+                            if (found) {
+                                setCustomerInfo({ fullName: found.fullName || "", phone: found.phone, address: found.address || "" });
+                            } else {
+                                setCustomerInfo({ ...customerInfo, phone: val });
+                            }
+                          }}
                         />
+                        <datalist id="customer-phones-list">
+                          {customers.map(c => <option key={c.userID || c.id} value={c.phone}>{c.fullName}</option>)}
+                        </datalist>
                       </div>
                     </div>
                     <div className="input-with-icon full-width">
@@ -447,6 +472,7 @@ export default function CashierPage() {
                       }
                     }}
                     className={`checkout-btn ${paymentMethod}`}
+                    disabled={isProcessing}
                   >
                     {paymentMethod === "transfer" ? (
                       <>
@@ -454,7 +480,7 @@ export default function CashierPage() {
                       </>
                     ) : (
                       <>
-                        <DollarSign size={14} /> Hoàn tất
+                        <DollarSign size={14} /> {isProcessing ? "Đang xử lý..." : "Hoàn tất"}
                       </>
                     )}
                   </button>

@@ -16,6 +16,8 @@ import {
   LogOut,
   Truck,
   TrendingUp,
+  User,
+  Settings,
 } from "lucide-react";
 import "./Admin.css";
 
@@ -64,6 +66,19 @@ export default function AdminLayout() {
     },
   ];
 
+  const profileItems = [
+    {
+      path: "/system/admin/profile",
+      icon: User,
+      label: "Hồ sƠ cá nhân",
+    },
+    {
+      path: "/system/admin/settings",
+      icon: Settings,
+      label: "Cài đặt hệ thống",
+    },
+  ];
+
   return (
     <div className="admin-layout">
       {/* SIDEBAR BÊN TRÁI */}
@@ -84,6 +99,19 @@ export default function AdminLayout() {
             </button>
           ))}
         </nav>
+
+        <div className="sidebar-profile-section">
+          {profileItems.map((item) => (
+            <button
+              key={item.path}
+              onClick={() => navigate(item.path)}
+              className={`sidebar-link ${location.pathname === item.path ? "active" : ""}`}
+            >
+              <item.icon size={14} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
 
         <div className="sidebar-footer">
           <button
