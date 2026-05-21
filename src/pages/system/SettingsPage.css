@@ -423,3 +423,273 @@
 }
 
 .sp-info-box svg { flex-shrink: 0; margin-top: 1px; }
+
+/* ============================================================
+   CSS MỚI — Thêm vào, không sửa CSS cũ
+   ============================================================ */
+
+/* Badge chưa lưu */
+.sp-unsaved-badge {
+  font-size: 0.7rem;
+  color: #f59e0b;
+  font-weight: 600;
+  display: block;
+  margin-top: 1px;
+}
+
+/* Nút save pulse khi có thay đổi */
+@keyframes spPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(79, 70, 229, 0); }
+}
+.sp-btn-save.pulse {
+  animation: spPulse 1.5s infinite;
+}
+
+/* Nút export / import */
+.sp-btn-export,
+.sp-btn-import {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.sp-btn-export {
+  border: 1.5px solid #d1fae5;
+  background: #f0fdf4;
+  color: #059669;
+}
+.sp-btn-export:hover { background: #dcfce7; }
+.sp-btn-import {
+  border: 1.5px solid #dbeafe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.sp-btn-import:hover { background: #dbeafe; }
+
+/* Toast error */
+.sp-toast-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  animation: spFadeIn 0.3s ease;
+}
+
+/* COLOR GRID */
+.sp-color-grid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp-color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.sp-color-dot:hover { transform: scale(1.15); }
+.sp-color-dot.active { border-color: #0f172a; transform: scale(1.15); }
+.sp-color-custom {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed #94a3b8;
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  overflow: hidden;
+}
+.sp-color-hint {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin: 4px 0 0 0;
+}
+
+/* Preview Box */
+.sp-preview-box {
+  margin-top: 14px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f8fafc;
+}
+.sp-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+.sp-preview-bar {
+  border-radius: 6px;
+  padding: 8px 14px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.sp-preview-time {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  font-family: monospace;
+}
+
+/* Input Row (text input) */
+.sp-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f8fafc;
+}
+.sp-input-row label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-text-input {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: #0f172a;
+  background: #f8fafc;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.sp-text-input:focus { border-color: #4f46e5; background: white; }
+.sp-textarea {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  color: #0f172a;
+  background: #f8fafc;
+  outline: none;
+  resize: vertical;
+  font-family: monospace;
+  transition: border-color 0.2s;
+}
+.sp-textarea:focus { border-color: #4f46e5; background: white; }
+
+/* Badges inline */
+.sp-warn-badge {
+  color: #d97706;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.sp-ok-badge {
+  color: #059669;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+/* Test button */
+.sp-btn-test {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1.5px solid #e2e8f0;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.sp-btn-test:hover { background: #f1f5f9; }
+
+/* About section */
+.sp-about-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.sp-about-logo {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+.sp-about-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 3px 0;
+}
+.sp-about-desc {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin: 0;
+}
+.sp-about-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.sp-about-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.78rem;
+}
+.sp-about-key { color: #64748b; font-weight: 500; }
+.sp-about-val { color: #0f172a; font-weight: 700; font-family: monospace; }
+
+.sp-storage-info {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.8;
+  margin-bottom: 14px;
+}
+.sp-storage-info code {
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  color: #0f172a;
+}
+.sp-about-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sp-about-actions .sp-btn-export,
+.sp-about-actions .sp-btn-import {
+  flex: 1;
+  justify-content: center;
+  padding: 10px;
+}
